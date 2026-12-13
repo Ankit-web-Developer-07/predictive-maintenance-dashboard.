@@ -3,10 +3,7 @@ import pandas as pd
 import time
 
 
-st.markdown("""
-# ⚙️ Industrial Predictive Maintenance System
-### Real-Time Monitoring & Failure Prediction
-""")
+
 
 
 
