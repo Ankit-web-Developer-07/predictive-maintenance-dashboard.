@@ -47,7 +47,7 @@ while True:
 
     try:
 
-        df = pd.read_csv("../sensor_data.csv")
+        df = pd.read_csv("sensor_data.csv")
 
         if len(df) == 0:
             st.warning("Waiting for sensor data...")
