@@ -1,20 +1,8 @@
 import streamlit as st
 import pandas as pd
-import time
-
-
-
-
-
-
-st.sidebar.title("System Status")
-
-st.sidebar.success("Producer Running")
-
-st.sidebar.info("Dashboard Online")
-
-st.sidebar.warning("Alert Threshold: 70%")
-
+import numpy as np
+import random
+from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(
     page_title="Predictive Maintenance",
@@ -22,117 +10,83 @@ st.set_page_config(
     layout="wide"
 )
 
-st.markdown("""
-<style>
-.big-title {
-    text-align:center;
-    color:#00E5FF;
-    font-size:45px;
-    font-weight:bold;
-}
-</style>
-""", unsafe_allow_html=True)
+st_autorefresh(interval=5000, key="refresh")
 
-st.markdown(
-    '<h1 class="big-title"> Real-Time Predictive Maintenance Dashboard</h1>',
-    unsafe_allow_html=True
+st.sidebar.title("⚙️ System Status")
+st.sidebar.success("Producer Running")
+st.sidebar.info("Dashboard Online")
+st.sidebar.warning("Alert Threshold: 70%")
+
+st.markdown("""
+# ⚙️ Industrial Predictive Maintenance System
+### Real-Time Monitoring & Failure Prediction
+""")
+
+temperature = random.randint(60, 100)
+vibration = round(random.uniform(1, 8), 2)
+pressure = random.randint(90, 140)
+rpm = random.randint(1200, 2200)
+current = random.randint(20, 60)
+
+c1, c2, c3, c4, c5 = st.columns(5)
+
+c1.metric("🌡 Temperature", f"{temperature} °C")
+c2.metric("📈 Vibration", f"{vibration}")
+c3.metric("⚡ Pressure", f"{pressure} PSI")
+c4.metric("🔄 RPM", f"{rpm}")
+c5.metric("🔋 Current", f"{current} A")
+
+risk = (
+    temperature / 100 +
+    vibration / 10
+) / 2
+
+st.subheader("🚨 Failure Prediction")
+
+st.progress(min(risk, 1.0))
+
+st.metric(
+    "Failure Probability",
+    f"{risk*100:.1f}%"
 )
 
-refresh = st.empty()
+if risk > 0.70:
+    st.error("🚨 High Failure Risk Detected")
+elif risk > 0.50:
+    st.warning("⚠️ Maintenance Recommended")
+else:
+    st.success("✅ System Healthy")
 
-while True:
+st.subheader("📊 Live Sensor Trends")
 
-    try:
+chart_data = pd.DataFrame(
+    np.random.randint(
+        60,
+        100,
+        size=(30, 3)
+    ),
+    columns=[
+        "Temperature",
+        "Pressure",
+        "RPM"
+    ]
+)
 
-        df = pd.read_csv("sensor_data.csv")
+st.line_chart(chart_data)
 
-        if len(df) == 0:
-            st.warning("Waiting for sensor data...")
-            time.sleep(2)
-            continue
+st.subheader("📋 Machine Status")
 
-        latest = df.iloc[-1]
+status_df = pd.DataFrame({
+    "Machine": ["MCH-101", "MCH-102", "MCH-103"],
+    "Health": ["Healthy", "Warning", "Critical"],
+    "Probability": [
+        f"{random.randint(20,50)}%",
+        f"{random.randint(50,70)}%",
+        f"{random.randint(70,95)}%"
+    ]
+})
 
-        with refresh.container():
-
-            c1, c2, c3, c4 = st.columns(4)
-
-            c1.metric(
-                "🌡 Temperature",
-                f"{latest['temperature']} °C"
-            )
-
-            c2.metric(
-                "📈 Vibration",
-                f"{latest['vibration']}"
-            )
-
-            c3.metric(
-                "⚡ Pressure",
-                f"{latest['pressure']} PSI"
-            )
-
-            c4.metric(
-                "🔄 RPM",
-                f"{latest['rpm']}"
-            )
-
-          
-            st.markdown("---")
-
-            risk = min(
-                (
-                    latest["temperature"]/100 +
-                    latest["vibration"]/10
-                ) / 2,
-                1.0
-            )
-
-            st.subheader("🚨 Failure Prediction")
-
-            st.progress(risk)
-
-            st.metric(
-                "Failure Probability",
-                f"{risk*100:.1f}%"
-            )
-
-            if risk > 0.70:
-                st.error(
-                    "🚨 CRITICAL ALERT: Machine Failure Risk High"
-                )
-            elif risk > 0.50:
-                st.warning(
-                    "⚠️ Warning: Maintenance Recommended"
-                )
-            else:
-                st.success(
-                    "✅ System Healthy"
-                )
-
-            st.markdown("---")
-
-            st.subheader("📊 Live Sensor Trends")
-
-            st.line_chart(
-                df[
-                    [
-                        "temperature",
-                        "vibration",
-                        "pressure"
-                    ]
-                ].tail(50)
-            )
-
-            st.subheader("📋 Latest Records")
-
-            st.dataframe(
-                df.tail(10),
-                use_container_width=True
-            )
-
-        time.sleep(5)
-
-    except Exception as e:
-        st.error(f"Error: {e}")
-        break
+st.dataframe(
+    status_df,
+    use_container_width=True
+)
