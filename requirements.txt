@@ -1,0 +1,8 @@
+pandas
+scikit-learn
+joblib
+fastapi
+uvicorn
+kafka-python
+streamlit
+requests
