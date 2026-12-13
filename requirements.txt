@@ -6,3 +6,4 @@ uvicorn
 kafka-python
 streamlit
 requests
+streamlit-autorefresh
